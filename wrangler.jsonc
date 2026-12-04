@@ -1,0 +1,32 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4.110.0/config-schema.json",
+  "name": "veriguard-solana-agent",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "triggers": {
+    "crons": [
+      "*/15 * * * *"
+    ]
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "vars": {
+    "COINGECKO_BASE_URL": "https://pro-api.coingecko.com/api/v3",
+    "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com",
+    "CACHE_TTL_SECONDS": "120",
+    "RATE_LIMIT_MAX_PER_MIN": "60",
+    "DEFAULT_TREASURY_PRESET": "dao-sentinel-alpha"
+  }
+}

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VeriGuard // Autonomous Solana Treasury &amp; Citation Proof Console</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="vg-shell">
+      <!-- Top Command Header -->
+      <header class="vg-header">
+        <div class="vg-brand">
+          <svg class="vg-logo" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+            <defs>
+              <linearGradient id="vgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38BDF8" />
+                <stop offset="100%" stop-color="#A78BFA" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M20 3L34 8.5V19.5C34 27.8 27.9 34.4 20 37C12.1 34.4 6 27.8 6 19.5V8.5L20 3Z"
+              fill="#111827"
+              stroke="url(#vgGrad)"
+              stroke-width="2"
+            />
+            <path
+              d="M14 20L18.5 24.5L27 14.5"
+              fill="none"
+              stroke="#22C55E"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="20" cy="10" r="2" fill="#38BDF8" />
+          </svg>
+          <div>
+            <div class="vg-title-row">
+              <h1>VeriGuard</h1>
+              <span class="vg-tag">AUTONOMOUS SOLANA TELEMETRY</span>
+            </div>
+            <p class="vg-tagline">
+              Deterministic, citation-verified treasury &amp; swap-guardrail agent with Squads v4 proposal generation
+            </p>
+          </div>
+        </div>
+
+        <div class="vg-header-status">
+          <div class="vg-pill" id="pill-data-mode" title="Active CoinGecko telemetry source">
+            <span class="dot dot-cyan"></span>
+            <span>DATA: <strong id="data-mode-label">INITIALIZING...</strong></span>
+          </div>
+          <div class="vg-pill" title="AST citation verifier blocks ungrounded numbers">
+            <span class="dot dot-violet"></span>
+            <span>VERIFIER: <strong>SHA-256 AST STRICT</strong></span>
+          </div>
+          <div class="vg-pill" title="Cloudflare Worker cron sentinel interval">
+            <span class="dot dot-emerald"></span>
+            <span>CRON: <strong>*/15 * * * *</strong></span>
+          </div>
+          <button type="button" class="vg-btn vg-btn-wallet" id="btn-connect-wallet">
+            <span class="wallet-indicator" id="wallet-indicator"></span>
+            <span id="wallet-btn-label">Connect Phantom / Solflare</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mandatory Non-Endorsement & Scope Notice (>= 12px) -->
+      <div class="vg-scope-banner" role="note">
+        <span class="vg-scope-icon" aria-hidden="true">&#9432;</span>
+        <span>
+          Policy verdicts, swap guardrails &amp; rebalance proposals are computed by VeriGuard — not CoinGecko fields. Autonomous simulation only; not financial advice.
+        </span>
+      </div>
+
+      <!-- Mode Switcher & Control Deck -->
+      <section class="vg-controls-card">
+        <div class="vg-tabs" role="tablist" aria-label="VeriGuard Agent Consoles">
+          <button type="button" class="vg-tab is-active" data-mode="treasury" role="tab" aria-selected="true">
+            Treasury Sentinel &amp; Squads v4
+          </button>
+          <button type="button" class="vg-tab" data-mode="swap" role="tab" aria-selected="false">
+            Pre-Trade Swap Guardrail
+          </button>
+          <button type="button" class="vg-tab" data-mode="due-diligence" role="tab" aria-selected="false">
+            Token Due Diligence
+          </button>
+        </div>
+
+        <!-- Panel 1: Treasury Controls -->
+        <div class="vg-panel is-active" id="panel-treasury">
+          <div class="vg-preset-strip" id="treasury-presets"></div>
+          <div class="vg-form-grid">
+            <label class="vg-field vg-field-wide">
+              <span>Solana Treasury / Vault Address (Base58)</span>
+              <input
+                type="text"
+                id="input-wallet-address"
+                class="vg-input mono"
+                placeholder="Paste any Solana wallet or Squads vault address"
+              />
+            </label>
+            <label class="vg-field vg-field-wide">
+              <span>Squads v4 Multisig PDA (Optional)</span>
+              <input
+                type="text"
+                id="input-multisig-address"
+                class="vg-input mono"
+                placeholder="Auto-derived if omitted"
+              />
+            </label>
+            <label class="vg-field">
+              <span>Min Runway (Months)</span>
+              <input type="number" step="0.5" min="1" id="policy-min-runway" class="vg-input mono" value="6" />
+            </label>
+            <label class="vg-field">
+              <span>Monthly Burn (USD)</span>
+              <input type="number" step="5000" min="1000" id="policy-monthly-burn" class="vg-input mono" value="85000" />
+            </label>
+            <label class="vg-field">
+              <span>Max Token Weight (%)</span>
+              <input type="number" step="1" min="5" max="100" id="policy-max-weight" class="vg-input mono" value="35" />
+            </label>
+            <label class="vg-field">
+              <span>Min Pool Ratio (x)</span>
+              <input type="number" step="0.5" min="0.5" id="policy-min-reserve-ratio" class="vg-input mono" value="3.0" />
+            </label>
+            <label class="vg-field">
+              <span>Volatility Move Trigger (%)</span>
+              <input type="number" step="1" min="1" id="policy-volatility-pct" class="vg-input mono" value="15" />
+            </label>
+            <label class="vg-field vg-checkbox-field">
+              <input type="checkbox" id="policy-block-authorities" checked />
+              <span>Block Active Freeze/Mint Authority</span>
+            </label>
+          </div>
+          <div class="vg-action-row">
+            <button type="button" class="vg-btn vg-btn-primary" id="btn-run-treasury">
+              Run Autonomous Audit
+            </button>
+            <button type="button" class="vg-btn vg-btn-cyan" id="btn-trigger-cron">
+              Trigger 15m Cron Sentinel
+            </button>
+            <button type="button" class="vg-btn vg-btn-rose" id="btn-tamper-treasury">
+              Inject Hallucinated Number (Tamper Test)
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel 2: Swap Guardrail Controls -->
+        <div class="vg-panel" id="panel-swap">
+          <div class="vg-preset-strip" id="swap-presets"></div>
+          <div class="vg-form-grid">
+            <label class="vg-field vg-field-wide">
+              <span>Input Token Mint (Solana)</span>
+              <input type="text" id="swap-input-mint" class="vg-input mono" />
+            </label>
+            <label class="vg-field vg-field-wide">
+              <span>Output Token Mint (Solana)</span>
+              <input type="text" id="swap-output-mint" class="vg-input mono" />
+            </label>
+            <label class="vg-field">
+              <span>Input Amount</span>
+              <input type="number" step="any" min="0.0001" id="swap-input-amount" class="vg-input mono" />
+            </label>
+            <label class="vg-field">
+              <span>Quoted Output Amount</span>
+              <input type="number" step="any" min="0.0001" id="swap-quoted-output" class="vg-input mono" />
+            </label>
+            <label class="vg-field">
+              <span>Warn Deviation (bps)</span>
+              <input type="number" step="10" min="5" id="swap-warn-bps" class="vg-input mono" value="50" />
+            </label>
+            <label class="vg-field">
+              <span>Block Deviation (bps)</span>
+              <input type="number" step="10" min="20" id="swap-block-bps" class="vg-input mono" value="250" />
+            </label>
+          </div>
+          <div class="vg-action-row">
+            <button type="button" class="vg-btn vg-btn-primary" id="btn-run-swap">
+              Verify Swap Quote
+            </button>
+            <button type="button" class="vg-btn vg-btn-rose" id="btn-tamper-swap">
+              Inject Hallucinated Number (Tamper Test)
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel 3: Token Due Diligence Controls -->
+        <div class="vg-panel" id="panel-due-diligence">
+          <div class="vg-preset-strip" id="dd-presets"></div>
+          <div class="vg-form-grid">
+            <label class="vg-field vg-field-full">
+              <span>Solana Token Mint Address</span>
+              <input type="text" id="dd-mint-address" class="vg-input mono" />
+            </label>
+          </div>
+          <div class="vg-action-row">
+            <button type="button" class="vg-btn vg-btn-primary" id="btn-run-dd">
+              Run Token Due Diligence
+            </button>
+            <button type="button" class="vg-btn vg-btn-rose" id="btn-tamper-dd">
+              Inject Hallucinated Number (Tamper Test)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Split-Screen Telemetry Console -->
+      <main class="vg-split-grid">
+        <!-- Left Pane: Autonomous Brief + Trace + Execution -->
+        <section class="vg-pane vg-pane-left" aria-label="Autonomous Brief and Policy Console">
+          <div class="vg-pane-header">
+            <div>
+              <h2>Autonomous Agent Brief &amp; Execution Guardrails</h2>
+              <p class="vg-pane-sub">
+                Click any <span class="inline-cite-hint">[[cite:...]]</span> pill to highlight its cryptographic proof in the Evidence Vault
+              </p>
+            </div>
+            <div class="vg-badge mono" id="brief-status-badge">READY</div>
+          </div>
+
+          <!-- Cryptographic Verification Status Gate Banner -->
+          <div class="vg-gate-banner" id="gate-banner">
+            <div class="vg-gate-title" id="gate-title">Initializing VeriGuard Citation Verifier...</div>
+            <div class="vg-gate-meta mono" id="gate-meta"></div>
+          </div>
+
+          <!-- Autonomous Execution Trace -->
+          <div class="vg-section">
+            <div class="vg-section-head">
+              <h3>Autonomous Execution Trace</h3>
+              <span class="mono vg-muted" id="trace-meta"></span>
+            </div>
+            <div class="vg-trace-list" id="trace-list"></div>
+          </div>
+
+          <!-- Citation-Compiled Brief -->
+          <div class="vg-section">
+            <div class="vg-section-head">
+              <h3>Citation-Verified Report</h3>
+              <button type="button" class="vg-mini-btn is-hidden" id="btn-restore-verified">
+                Restore Verified Brief
+              </button>
+            </div>
+            <div class="vg-brief-body" id="brief-body"></div>
+          </div>
+
+          <!-- Mode-Specific Operational Matrix / Squads v4 Proposal -->
+          <div class="vg-section" id="domain-details"></div>
+        </section>
+
+        <!-- Right Pane: Live Citation Proof Graph & Evidence Vault -->
+        <aside class="vg-pane vg-pane-right" aria-label="Live Citation Proof Graph and Evidence Vault">
+          <div class="vg-pane-header">
+            <div>
+              <h2>Live Citation Proof Graph &amp; Evidence Vault</h2>
+              <p class="vg-pane-sub">SHA-256 hashed CoinGecko tool responses &amp; derived ledger receipts</p>
+            </div>
+            <div class="vg-badge vg-badge-violet mono" id="vault-count-badge">0 CALLS</div>
+          </div>
+
+          <!-- Selected Citation Proof Inspector -->
+          <div class="vg-inspector" id="citation-inspector">
+            <div class="vg-inspector-empty">
+              Select any <span class="inline-cite-hint">[[cite:...]]</span> pill in the left-hand brief to inspect its exact JSON Pointer, endpoint URL, latency, TTL, and SHA-256 digest.
+            </div>
+          </div>
+
+          <!-- Evidence Vault Cards -->
+          <div class="vg-section">
+            <div class="vg-section-head">
+              <h3>Recorded Tool Payloads</h3>
+              <span class="mono vg-muted" id="vault-ttl-note">TTL &lt; 24h enforced</span>
+            </div>
+            <div class="vg-vault-list" id="vault-list"></div>
+          </div>
+
+          <!-- Autonomous Cron Sentinel Feed -->
+          <div class="vg-section">
+            <div class="vg-section-head">
+              <h3>Autonomous Cron Sentinel Log (*/15 * * * *)</h3>
+              <span class="mono vg-muted" id="cron-count-label">0 runs</span>
+            </div>
+            <div class="vg-cron-list" id="cron-list">
+              <div class="vg-muted-box">
+                Click <strong>Trigger 15m Cron Sentinel</strong> to simulate Cloudflare Worker <code>scheduled()</code> monitoring across all preset treasuries.
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Mandatory Attribution & Legal Footer (>= 12px legible font) -->
+      <footer class="vg-footer">
+        <div class="vg-attribution-group">
+          <a
+            href="https://www.coingecko.com/en/api"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="vg-cg-link"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" fill="#8DC63F" fill-opacity="0.18" stroke="#8DC63F" stroke-width="1.8" />
+              <circle cx="10.5" cy="10" r="1.8" fill="#8DC63F" />
+              <path d="M8 15.5C9.6 17 14.4 17 16 14.2" fill="none" stroke="#8DC63F" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span>Powered by Coingecko API</span>
+          </a>
+          <span class="vg-sep">|</span>
+          <a
+            href="https://www.geckoterminal.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="vg-cg-link"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="4" fill="#38BDF8" fill-opacity="0.14" stroke="#38BDF8" stroke-width="1.8" />
+              <path d="M7 15L10.5 11L13.5 13.5L17.5 8.5" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>On-chain data provided by GeckoTerminal</span>
+          </a>
+        </div>
+
+        <div class="vg-footer-actions">
+          <span class="vg-footer-note">Non-custodial simulation · Zero raw proxy routes · Local MCP via <code>npm run mcp</code></span>
+          <button type="button" class="vg-btn vg-btn-ghost" id="btn-open-legal">
+            Terms, Privacy &amp; Risk Disclosure
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Terms, Privacy & Risk Disclosure Modal -->
+    <div class="vg-modal-backdrop is-hidden" id="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+      <div class="vg-modal">
+        <div class="vg-modal-head">
+          <h2 id="legal-modal-title">VeriGuard — Terms, Privacy &amp; Risk Disclosure</h2>
+          <button type="button" class="vg-mini-btn" id="btn-close-legal">Close</button>
+        </div>
+        <div class="vg-modal-body" id="legal-modal-body">Loading disclosure...</div>
+      </div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
