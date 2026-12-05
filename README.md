@@ -60,3 +60,33 @@ Copy `.env.example` to `.env` or `.dev.vars` (never commit secrets):
 - [On-chain data provided by GeckoTerminal](https://www.geckoterminal.com)
 - Market data caching is strictly enforced `< 86400s` (CoinGecko API TOS §6); raw proxy routes (`/api/cg/*`) are explicitly rejected with `403 RAW_COINGECKO_PROXY_FORBIDDEN` (TOS §4.1.6).
 - Policy verdicts, swap guardrails & rebalance proposals are computed by VeriGuard — not CoinGecko fields. Autonomous simulation only; not financial advice.
+
+---
+
+## How Coingecko API is used
+
+VeriGuard binds every number in its autonomous briefs and swap verdicts to SHA-256-hashed CoinGecko API responses via its Evidence Vault (`< 24h` TTL cache per CoinGecko API TOS §6; zero raw `/api/cg/*` proxy per §4.1.6):
+
+- **`GET /onchain/wallets/{address}/balances?networks=solana` & `/onchain/wallets/{address}/pnl?networks=solana`**: Evaluates Solana wallet and Squads multisig holdings, stablecoin runway, single-token concentration, and unrealized/realized PnL.
+- **`GET /onchain/simple/networks/solana/token_price/{addresses}`**: Acts as an independent market-price oracle for `veriguard_check_swap_quote`, catching stale, manipulated, or sandwiched DEX swap quotes before an agent signs.
+- **`GET /onchain/networks/solana/tokens/{address}/info`, `/top_holders`, `/top_traders`, & `/tokens/{address}?include=top_pools`**: Enforces mint/freeze authority blocks, holder-concentration caps, smart-trader PnL skew checks, and reserve-safe rebalance clip sizing (`reserve_in_usd`).
+- **`GET /coins/top_gainers_losers`, `/insights`, & `/news`**: Attributes sharp portfolio token moves to verified market catalysts with direct JSON-pointer citations.
+
+## How Solana is used
+
+- **Autonomous Squads v4 Multisig & Wallet Rebalance Builder (`src/core/solana-tx.ts`):** When treasury policy thresholds breach (either on demand or via the `*/15 * * * *` Cloudflare Worker `scheduled()` cron sentinel), VeriGuard constructs a wire-serialized Solana `VersionedTransaction` (`MessageV0`) targeting **Squads v4** (`SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf`, `vault_transaction_create` discriminator) alongside an exportable Squads proposal payload.
+- **Solana JSON-RPC `simulateTransaction` & Browser Wallet Signing (`window.solana`):** Runs preflight transaction simulation against `SOLANA_RPC_URL` (with deterministic wire-format verification fallback offline) and supports 1-click Phantom / Solflare signing in the telemetry console.
+- **Solana Agent Guardrail MCP Server (`npm run mcp`):** Exposes `veriguard_check_swap_quote`, `veriguard_token_due_diligence`, and `veriguard_audit_treasury` over stdio JSON-RPC 2.0 so coding and trading agents on Solana can verify swaps locally with their own `.env` key.
+
+---
+
+## Screenshots
+
+### Zero-Hallucination Treasury Audit & Evidence Vault
+![VeriGuard — AST Citation-Verified Solana Treasury Sentinel & SHA-256 Evidence Vault](docs/screenshots/01-citation-verified-treasury-audit.svg)
+
+### Live Hallucination Injection & Tamper Rejection Proof
+![VeriGuard — Live Tamper Test Blocking Ungrounded LLM Numeric Claims](docs/screenshots/02-hallucination-tamper-block.svg)
+
+### Pre-Trade Swap Quote Guardrail & Local MCP Server
+![VeriGuard — Swap Quote Deviation Guardrail & Model Context Protocol (MCP) Server](docs/screenshots/03-swap-guardrail-and-mcp.svg)
