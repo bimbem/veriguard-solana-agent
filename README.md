@@ -1,5 +1,7 @@
 # VeriGuard (`veriguard-solana-agent`)
 
+**Live App:** https://veriguard-solana-agent.pinnaclefi-app.workers.dev
+
 **Deterministic, citation-verified autonomous Solana treasury & swap-guardrail agent with Squads v4 rebalance proposal generation and a local CoinGecko quote-verification MCP server.**
 
 Built for Track 2 (AI Agents) of the Long Tail Solana × CoinGecko API Hackathon, VeriGuard enforces a cryptographic **AST Citation Verifier** between market data tools and user-facing agent outputs: **every numeric claim must resolve directly to a SHA-256-hashed CoinGecko response or deterministic derived ledger receipt**. Any ungrounded or tampered number triggers `VERIFICATION_BLOCKED: UNGROUNDED_NUMERIC_CLAIM`.
